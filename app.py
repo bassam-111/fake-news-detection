@@ -1,9 +1,13 @@
+import logging
 import os
 import joblib
 from flask import Flask, render_template, request, jsonify
 from pathlib import Path
 
 app = Flask(__name__)
+# Reject oversized request bodies before Flask parses them (413).
+app.config["MAX_CONTENT_LENGTH"] = 64 * 1024
+logger = logging.getLogger(__name__)
 
 # Set up paths
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -75,13 +79,19 @@ def predict():
         }), 400
     
     try:
-        data = request.get_json()
-        
-        if not data or 'text' not in data:
+        # silent=True: malformed JSON / wrong content type -> None, not a 500.
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            return jsonify({'error': 'Invalid JSON'}), 400
+
+        if 'text' not in data:
             return jsonify({'error': 'Missing "text" field in request'}), 400
-        
-        text = data['text'].strip()
-        
+
+        raw_text = data['text']
+        if not isinstance(raw_text, str):
+            return jsonify({'error': 'Text must be a string'}), 400
+        text = raw_text.strip()
+
         if not text:
             return jsonify({'error': 'Text cannot be empty'}), 400
         
@@ -106,8 +116,10 @@ def predict():
             'confidence': confidence
         })
     
-    except Exception as e:
-        return jsonify({'error': str(e)}), 500
+    except Exception:
+        # Log the detail server-side; never leak internals to the client.
+        logger.exception("Prediction failed")
+        return jsonify({'error': 'Prediction failed'}), 500
 
 
 @app.route('/health', methods=['GET'])

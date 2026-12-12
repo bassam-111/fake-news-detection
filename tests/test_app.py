@@ -70,3 +70,38 @@ def test_predict_returns_real_label(client):
 
     assert response.status_code == 200
     assert response.get_json()['prediction'] == 'REAL'
+
+
+def test_predict_rejects_non_string_text(client):
+    app_module.model = _FakeModel()
+    for bad in (123, ['hello'], {'text': 'x'}, None):
+        response = client.post('/predict', json={'text': bad})
+        assert response.status_code == 400
+        assert 'Text must be a string' in response.get_json()['error']
+
+
+def test_predict_rejects_malformed_json(client):
+    app_module.model = _FakeModel()
+    response = client.post('/predict', data='{not json',
+                           content_type='application/json')
+    assert response.status_code == 400
+    assert 'Invalid JSON' in response.get_json()['error']
+
+
+def test_predict_rejects_empty_text(client):
+    app_module.model = _FakeModel()
+    response = client.post('/predict', json={'text': '   '})
+    assert response.status_code == 400
+    assert 'Text cannot be empty' in response.get_json()['error']
+
+
+def test_predict_error_does_not_leak_internals(client):
+    class _ExplodingModel(_FakeModel):
+        def predict(self, _texts):
+            raise RuntimeError('secret db password xyz')
+
+    app_module.model = _ExplodingModel()
+    response = client.post('/predict', json={'text': 'hello'})
+    assert response.status_code == 500
+    assert response.get_json() == {'error': 'Prediction failed'}
+    assert 'secret' not in response.get_data(as_text=True)
