@@ -42,7 +42,7 @@ This project implements a complete pipeline for fake news detection:
 - **Feature Extraction**: TF-IDF (Term Frequency-Inverse Document Frequency)
 - **Machine Learning Models**: PassiveAggressiveClassifier, LogisticRegression, Naive Bayes
 - **Evaluation Metrics**: Accuracy, Precision, Recall, F1-Score, Confusion Matrix
-- **Web Interface**: Flask-based UI for real-time predictions
+- **Web Interface**: Flask-based UI for on-demand predictions
 
 ## 🎯 Problem Statement
 
@@ -205,7 +205,7 @@ Then navigate to `http://localhost:5000` in your browser.
 ### Features
 
 - ✅ Paste or type news content
-- ✅ Real-time prediction
+- ✅ On-demand prediction from pasted text
 - ✅ Decision score for each prediction (raw model margin, not a probability)
 - ✅ Responsive design
 - ✅ Mobile-friendly UI
@@ -290,16 +290,15 @@ transcript instead.
 - Detailed evaluation metrics
 - Extensible architecture
 
-✔ **Scalable Pipeline**
+✔ **Reproducible Pipeline**
 - Scikit-learn Pipeline for reproducibility
 - Easy model serialization
-- Cross-validation ready
+- (No cross-validation yet — a single stratified train/test split)
 
-✔ **Interview/Portfolio Friendly**
-- Clean code structure
-- Comprehensive documentation
-- Real-world problem
-- Shows NLP + ML skills
+✔ **Learning/Portfolio Project**
+- Modular code structure
+- Documentation of what is and is not proven
+- Shows NLP + ML basics
 
 ## 🚀 How to Use
 
@@ -366,9 +365,9 @@ python app.py
    - Use Hugging Face transformers
    - Compare against the TF-IDF baselines using the same metrics JSON
 
-2. **Browser Extension**
+2. **Browser Extension** (idea only, not built)
    - Highlight suspicious news on social media
-   - Real-time fact-checking
+   - Fact-checking would need far more than this classifier
 
 3. **News API Integration**
    - Fetch live news articles
@@ -398,7 +397,7 @@ python app.py
 - **Training Time**: seconds on the bundled sample; full-dataset time depends on hardware (the historical run reportedly took ~15–25 minutes)
 - **Model Size**: sample models are small pickles; full-dataset size depends on the fitted vocabulary
 
-## 🎓 Why This Project is Strong
+## 🎓 What This Project Shows
 
 ✅ **Technical Skills Demonstrated**
 - Natural Language Processing
@@ -407,20 +406,18 @@ python app.py
 - Web Development (Flask)
 - Data Preprocessing
 
-✅ **Real-World Application**
-- Addresses actual problem (misinformation)
-- Clean, structured code
-- End-to-end pipeline: data → training → API → UI
+✅ **End-to-End Pipeline**
+- Data → training → API → UI, on a sample dataset by default
+- Addresses misinformation as a learning exercise; it does not reliably detect real fake news
 
 ✅ **Portfolio Value**
-- Impressive for internship applications
-- Strong FYP (Final Year Project) foundation
-- Interview-ready implementation
+- A worked example of an NLP classification pipeline
+- Honest about unverified historical numbers
 
-✅ **Research Potential**
-- Compare multiple algorithms
-- A/B testing framework
-- Easy to add state-of-the-art models (BERT, GPT)
+✅ **Room to Extend**
+- Compare more algorithms
+- Add cross-validation and a held-out eval
+- Try transformer models (BERT etc.) as a separate experiment
 
 ## 💡 Interview Talking Points
 
@@ -454,6 +451,6 @@ Created for NLP + ML learning and portfolio building.
 
 ---
 
-**Happy Learning! 🚀**
+
 
 For questions or improvements, feel free to create an issue or pull request.
