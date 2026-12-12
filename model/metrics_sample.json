@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "mode": "sample",
+  "sample_only": true,
+  "disclaimer": "SAMPLE ONLY: trained/evaluated on the bundled 40-row sample_news.csv. These numbers prove the pipeline runs; they are not representative of real-world performance.",
+  "dataset": {
+    "file": "sample_news.csv",
+    "rows": 40,
+    "train_rows": 32,
+    "test_rows": 8
+  },
+  "split": {
+    "test_size": 0.2,
+    "random_state": 42,
+    "stratify": true
+  },
+  "environment": {
+    "python": "3.12.3",
+    "scikit_learn": "1.6.1",
+    "pandas": "2.2.3"
+  },
+  "models": {
+    "passive_aggressive": {
+      "accuracy": 0.875,
+      "precision": 0.8,
+      "recall": 1.0,
+      "f1": 0.8888888888888888,
+      "confusion_matrix": [
+        [
+          3,
+          1
+        ],
+        [
+          0,
+          4
+        ]
+      ]
+    },
+    "logistic_regression": {
+      "accuracy": 0.875,
+      "precision": 0.8,
+      "recall": 1.0,
+      "f1": 0.8888888888888888,
+      "confusion_matrix": [
+        [
+          3,
+          1
+        ],
+        [
+          0,
+          4
+        ]
+      ]
+    },
+    "naive_bayes": {
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "confusion_matrix": [
+        [
+          4,
+          0
+        ],
+        [
+          0,
+          4
+        ]
+      ]
+    }
+  },
+  "best_model_by_f1": "naive_bayes",
+  "reproduce_with": "python model/train_model.py --sample"
+}

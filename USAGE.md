@@ -78,7 +78,7 @@ python model/train_model.py
 
 **Expected output**:
 - 3 trained models saved in `model/` folder
-- Accuracy: 99.32% reported from the original training run (not independently verifiable from this repo alone — dataset and model files are not committed)
+- A metrics JSON (`model/metrics.json` for a full run, `model/metrics_sample.json` for `--sample`) with per-model accuracy/precision/recall/F1 — cite that file for any accuracy claim
 - Models: `passive_aggressive_model.pkl`, `logistic_regression_model.pkl`, `naive_bayes_model.pkl`
 
 ## 🌐 Running the Web Application
@@ -135,17 +135,21 @@ print(f"Prediction: {result}")
 
 ## 📈 Model Performance
 
-Best Model: **PassiveAggressiveClassifier** (reported from the original training run)
+The committed, reproducible artifact is `model/metrics_sample.json`
+(sample-only: 40 rows, 8 test rows — proves the pipeline runs, not
+real-world performance). A full run writes `model/metrics.json`; cite
+that file for any full-dataset accuracy claim.
 
-- **Accuracy**: 99.32%
-- **Precision**: 99.36%
-- **Recall**: 99.34%
-- **F1-Score**: 99.35%
+<details>
+<summary>Historical reported figures (unverified)</summary>
 
-Tested on 8,980 articles (20% test split from 44,898 total articles).
-These numbers are reported, not independently verifiable from this repo
-alone — the dataset and trained models are not committed here. To verify
-them, download the dataset and re-run `python model/train_model.py`.
+The original full-dataset run reportedly scored 99.32% accuracy
+(precision 99.36%, recall 99.34%, F1 99.35%) for
+PassiveAggressiveClassifier on an 8,980-article test split. The dataset,
+models and metrics from that run were never committed, so these numbers
+are unverified and not reproducible from this repo alone.
+
+</details>
 
 ## 🔧 Troubleshooting
 

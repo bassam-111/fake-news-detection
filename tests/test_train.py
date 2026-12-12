@@ -1,4 +1,5 @@
 """Tests for the training pipeline, the sample dataset and predict.py."""
+import json
 import os
 import sys
 from pathlib import Path
@@ -8,9 +9,10 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from model.train_model import (build_pipeline, evaluate_model,
-                               load_data, predict, preprocess_data,
-                               save_model, split_data)
+from model.train_model import (build_metrics_payload, build_pipeline,
+                               evaluate_model, load_data, main, predict,
+                               preprocess_data, save_metrics, save_model,
+                               split_data)
 from predict import predict_news
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -123,3 +125,84 @@ def test_predict_news_returns_label_and_score():
     assert score == pytest.approx(2.0)
     label, _ = predict_news(_FakeModel(prediction=0), "some text")
     assert label == "REAL"
+
+
+def _fake_results():
+    import numpy as np
+
+    return {
+        "passive_aggressive": {
+            "accuracy": 0.875, "precision": 0.8, "recall": 1.0,
+            "f1": 0.8889, "confusion_matrix": np.array([[3, 1], [0, 4]]),
+        },
+        "naive_bayes": {
+            "accuracy": 1.0, "precision": 1.0, "recall": 1.0,
+            "f1": 1.0, "confusion_matrix": np.array([[4, 0], [0, 4]]),
+        },
+    }
+
+
+def test_metrics_payload_labels_sample_runs_sample_only():
+    payload = build_metrics_payload(
+        _fake_results(), sample=True, dataset_path="dataset/sample_news.csv",
+        dataset_rows=40, train_rows=32, test_rows=8,
+    )
+    assert payload["mode"] == "sample"
+    assert payload["sample_only"] is True
+    assert "SAMPLE ONLY" in payload["disclaimer"]
+    assert payload["dataset"] == {
+        "file": "sample_news.csv", "rows": 40,
+        "train_rows": 32, "test_rows": 8,
+    }
+    assert payload["split"] == {
+        "test_size": 0.2, "random_state": 42, "stratify": True,
+    }
+    assert payload["best_model_by_f1"] == "naive_bayes"
+    # Confusion matrices must be JSON-serialisable lists, not ndarrays.
+    assert payload["models"]["naive_bayes"]["confusion_matrix"] == [[4, 0], [0, 4]]
+    json.dumps(payload)
+
+
+def test_metrics_payload_full_run_is_not_sample_only():
+    payload = build_metrics_payload(
+        _fake_results(), sample=False, dataset_path="dataset/news.csv",
+        dataset_rows=44898, train_rows=35918, test_rows=8980,
+    )
+    assert payload["mode"] == "full"
+    assert payload["sample_only"] is False
+    assert payload["reproduce_with"] == "python model/train_model.py"
+
+
+def test_save_metrics_writes_json(tmp_path):
+    payload = build_metrics_payload(
+        _fake_results(), sample=True, dataset_path="sample_news.csv",
+        dataset_rows=40, train_rows=32, test_rows=8,
+    )
+    out = tmp_path / "metrics_sample.json"
+    assert save_metrics(payload, str(out)) == str(out)
+    assert json.loads(out.read_text(encoding="utf-8")) == payload
+
+
+def test_main_sample_run_writes_sample_metrics_json(tmp_path, monkeypatch):
+    from model import train_model as tm
+
+    # Keep generated model pickles out of the repo during the test.
+    monkeypatch.setattr(tm, "MODEL_DIR", str(tmp_path))
+    metrics_out = tmp_path / "metrics_sample.json"
+    payload = main(["--sample", "--metrics-output", str(metrics_out)])
+
+    assert payload is not None
+    on_disk = json.loads(metrics_out.read_text(encoding="utf-8"))
+    assert on_disk == payload
+    assert on_disk["sample_only"] is True
+    assert on_disk["dataset"]["rows"] == 40
+    assert on_disk["dataset"]["train_rows"] == 32
+    assert on_disk["dataset"]["test_rows"] == 8
+    assert set(on_disk["models"]) == {
+        "passive_aggressive", "logistic_regression", "naive_bayes",
+    }
+    for metrics in on_disk["models"].values():
+        assert 0.0 <= metrics["accuracy"] <= 1.0
+        assert len(metrics["confusion_matrix"]) == 2
+        assert all(len(row) == 2 for row in metrics["confusion_matrix"])
+    assert on_disk["best_model_by_f1"] in on_disk["models"]
