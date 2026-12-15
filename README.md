@@ -2,6 +2,7 @@
 
 [![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://python.org)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/bassam-111/fake-news-detection)
 
 TF-IDF text classification (PassiveAggressive, Logistic Regression, Naive Bayes) with a Flask prediction API, a bundled 40-row sample dataset, and a pytest suite. Full training uses the Kaggle Fake and Real News Dataset, which is not committed to this repo.
 
